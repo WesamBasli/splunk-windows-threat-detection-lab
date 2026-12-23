@@ -1,0 +1,8 @@
+# Splunk Universal Forwarder
+# Reconstructed lab forwarding configuration example
+
+[tcpout]
+defaultGroup = soc_lab_receiver
+
+[tcpout:soc_lab_receiver]
+server = 192.168.77.10:9997

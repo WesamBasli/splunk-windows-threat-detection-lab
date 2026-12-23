@@ -1,0 +1,17 @@
+index=windows_sysmon
+| rex "<EventID>(?<EventID>\d+)</EventID>"
+| search EventID=1
+| rex "<Data Name='Image'>(?<Image>[^<]*)</Data>"
+| rex "<Data Name='User'>(?<User>[^<]*)</Data>"
+| rex "<Data Name='ParentImage'>(?<ParentImage>[^<]*)</Data>"
+| rex "<Data Name='ParentProcessGuid'>(?<ParentProcessGuid>[^<]*)</Data>"
+| eval DiscoveryCommand=lower(mvindex(split(Image,"\\"),-1))
+| search DiscoveryCommand IN ("whoami.exe","hostname.exe","systeminfo.exe","ipconfig.exe")
+| eval Technique=case(
+    DiscoveryCommand="whoami.exe","T1033",
+    DiscoveryCommand="hostname.exe" OR DiscoveryCommand="systeminfo.exe","T1082",
+    DiscoveryCommand="ipconfig.exe","T1016")
+| bin _time span=5m
+| stats count AS TotalEvents dc(Technique) AS UniqueCategories values(DiscoveryCommand) AS Commands values(Technique) AS MITRE_Techniques values(ParentImage) AS ParentImage BY _time host User ParentProcessGuid
+| where UniqueCategories >= 3
+| sort - _time

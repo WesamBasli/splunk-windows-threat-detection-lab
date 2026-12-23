@@ -1,0 +1,16 @@
+index=windows_sysmon
+| rex "<EventID>(?<EventID>\d+)</EventID>"
+| search EventID=1
+| rex "<Data Name='Image'>(?<Image>[^<]*)</Data>"
+| rex "<Data Name='ParentImage'>(?<ParentImage>[^<]*)</Data>"
+| rex "<Data Name='CommandLine'>(?<CommandLine>[^<]*)</Data>"
+| rex "<Data Name='ParentCommandLine'>(?<ParentCommandLine>[^<]*)</Data>"
+| rex "<Data Name='User'>(?<User>[^<]*)</Data>"
+| rex "<Data Name='ProcessGuid'>(?<ProcessGuid>[^<]*)</Data>"
+| rex "<Data Name='ParentProcessGuid'>(?<ParentProcessGuid>[^<]*)</Data>"
+| eval ChildProcess=lower(mvindex(split(Image,"\\"),-1))
+| eval ParentProcess=lower(mvindex(split(ParentImage,"\\"),-1))
+| search ParentProcess IN ("wscript.exe","cscript.exe")
+| search ChildProcess IN ("cmd.exe","powershell.exe","pwsh.exe")
+| table _time host User ParentProcess ChildProcess ParentCommandLine CommandLine ParentProcessGuid ProcessGuid
+| sort - _time

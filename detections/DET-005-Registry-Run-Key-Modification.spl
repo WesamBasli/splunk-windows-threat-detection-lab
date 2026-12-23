@@ -1,0 +1,14 @@
+index=windows_sysmon
+| rex "<EventID>(?<EventID>\d+)</EventID>"
+| search EventID=13
+| rex "<Data Name='Image'>(?<Image>[^<]*)</Data>"
+| rex "<Data Name='TargetObject'>(?<TargetObject>[^<]*)</Data>"
+| rex "<Data Name='Details'>(?<Details>[^<]*)</Data>"
+| rex "<Data Name='User'>(?<User>[^<]*)</Data>"
+| rex "<Data Name='ProcessGuid'>(?<ProcessGuid>[^<]*)</Data>"
+| eval RegistryParts=split(TargetObject,"\\")
+| eval RunKey=lower(mvindex(RegistryParts,-2))
+| eval VersionKey=lower(mvindex(RegistryParts,-3))
+| search VersionKey="currentversion" RunKey IN ("run","runonce")
+| table _time host User Image TargetObject Details ProcessGuid
+| sort - _time

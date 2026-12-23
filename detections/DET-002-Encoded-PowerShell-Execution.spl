@@ -1,0 +1,13 @@
+index=windows_sysmon
+| rex "<EventID>(?<EventID>\d+)</EventID>"
+| search EventID=1
+| rex "<Data Name='Image'>(?<Image>[^<]*)</Data>"
+| rex "<Data Name='CommandLine'>(?<CommandLine>[^<]*)</Data>"
+| rex "<Data Name='ParentImage'>(?<ParentImage>[^<]*)</Data>"
+| rex "<Data Name='User'>(?<User>[^<]*)</Data>"
+| rex "<Data Name='ProcessId'>(?<ProcessId>\d+)</Data>"
+| eval ProcessName=lower(mvindex(split(Image,"\\"),-1))
+| search ProcessName IN ("powershell.exe","pwsh.exe")
+| where match(CommandLine,"(?i)(^|[[:space:]])-(encodedcommand|enc)([[:space:]]|$)")
+| table _time host User ProcessId Image CommandLine ParentImage
+| sort - _time

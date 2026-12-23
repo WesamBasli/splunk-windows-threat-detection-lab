@@ -1,0 +1,10 @@
+index=windows_security
+| rex "<EventID>(?<EventID>\d+)</EventID>"
+| search EventID=4625
+| rex "<Data Name='TargetUserName'>(?<TargetUserName>[^<]*)</Data>"
+| rex "<Data Name='IpAddress'>(?<SourceIP>[^<]*)</Data>"
+| rex "<Data Name='LogonType'>(?<LogonType>[^<]*)</Data>"
+| bin _time span=5m
+| stats count AS FailedAttempts values(SourceIP) AS SourceIPs values(LogonType) AS LogonTypes BY _time host TargetUserName
+| where FailedAttempts >= 3
+| sort - FailedAttempts

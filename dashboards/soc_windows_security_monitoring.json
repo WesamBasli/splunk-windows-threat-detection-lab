@@ -1,0 +1,351 @@
+{
+    "title": "SOC Operations - Windows Security Monitoring",
+    "description": "Security operations monitoring dashboard for Windows endpoint telemetry, authentication activity, process monitoring, MITRE ATT&CK-mapped detection results, and scheduled search health.",
+    "inputs": {
+        "input_global_trp": {
+            "options": {
+                "defaultValue": "-24h@h,now",
+                "token": "global_time"
+            },
+            "title": "Global Time Range",
+            "type": "input.timerange"
+        }
+    },
+    "defaults": {
+        "dataSources": {
+            "ds.search": {
+                "options": {
+                    "queryParameters": {
+                        "earliest": "$global_time.earliest$",
+                        "latest": "$global_time.latest$"
+                    }
+                }
+            },
+            "ds.spl2": {
+                "options": {
+                    "queryParameters": {
+                        "earliest": "$global_time.earliest$",
+                        "latest": "$global_time.latest$"
+                    }
+                }
+            }
+        },
+        "visualizations": {
+            "global": {
+                "showProgressBar": true
+            }
+        }
+    },
+    "visualizations": {
+        "viz_4mX5jOpS": {
+            "dataSources": {
+                "primary": "ds_IeVuK6WS"
+            },
+            "options": {
+                "dataValuesDisplay": "off",
+                "legendDisplay": "right",
+                "legendTruncation": "ellipsisMiddle",
+                "showIndependentYRanges": false,
+                "showOverlayY2Axis": false,
+                "showRoundedY2AxisLabels": false,
+                "showSplitSeries": false,
+                "showY2MajorGridLines": true,
+                "stackMode": "auto",
+                "xAxisLabelRotation": 0,
+                "xAxisTitleVisibility": "show",
+                "y2AxisAbbreviation": "auto",
+                "y2AxisScale": "linear",
+                "y2AxisTitleVisibility": "show",
+                "yAxisAbbreviation": "auto",
+                "yAxisScale": "linear",
+                "yAxisTitleVisibility": "show"
+            },
+            "title": "Detection Activity",
+            "type": "splunk.column"
+        },
+        "viz_8k9zFAGw": {
+            "dataSources": {
+                "primary": "ds_mAhu4E88"
+            },
+            "options": {
+                "dataValuesDisplay": "off",
+                "legendDisplay": "right",
+                "legendMode": "standard",
+                "legendTruncation": "ellipsisMiddle",
+                "lineWidth": 2,
+                "nullValueDisplay": "gaps",
+                "showIndependentYRanges": false,
+                "showOverlayY2Axis": false,
+                "showRoundedY2AxisLabels": false,
+                "showSplitSeries": false,
+                "showY2MajorGridLines": true,
+                "xAxisLabelRotation": 0,
+                "xAxisTitleVisibility": "show",
+                "y2AxisAbbreviation": "auto",
+                "y2AxisScale": "linear",
+                "y2AxisTitleVisibility": "show",
+                "yAxisAbbreviation": "auto",
+                "yAxisScale": "linear",
+                "yAxisTitleVisibility": "show"
+            },
+            "title": "Windows Telemetry Volume",
+            "type": "splunk.line"
+        },
+        "viz_LRJRqGK5": {
+            "dataSources": {
+                "primary": "ds_w6k015mw"
+            },
+            "eventHandlers": [
+                {
+                    "options": {
+                        "newTab": false,
+                        "type": "auto"
+                    },
+                    "type": "drilldown.linkToSearch"
+                }
+            ],
+            "options": {
+                "count": 20,
+                "dataOverlayMode": "none",
+                "drilldown": "cell",
+                "showInternalFields": false,
+                "showRowNumbers": false
+            },
+            "title": "Detection Scheduler Health",
+            "type": "splunk.table"
+        },
+        "viz_yB0hrmmg": {
+            "dataSources": {
+                "primary": "ds_uJ161KTD"
+            },
+            "eventHandlers": [
+                {
+                    "options": {
+                        "newTab": false,
+                        "type": "auto"
+                    },
+                    "type": "drilldown.linkToSearch"
+                }
+            ],
+            "options": {
+                "count": 20,
+                "dataOverlayMode": "none",
+                "drilldown": "cell",
+                "showInternalFields": false,
+                "showRowNumbers": false
+            },
+            "title": "Historical Detection Results",
+            "type": "splunk.table"
+        },
+        "viz_zeYuP2SN": {
+            "dataSources": {
+                "primary": "ds_WsEhcAmv"
+            },
+            "options": {
+                "dataValuesDisplay": "off",
+                "legendDisplay": "right",
+                "legendTruncation": "ellipsisMiddle",
+                "showIndependentYRanges": false,
+                "showOverlayY2Axis": false,
+                "showRoundedY2AxisLabels": false,
+                "showSplitSeries": false,
+                "showY2MajorGridLines": true,
+                "stackMode": "auto",
+                "xAxisTitleVisibility": "show",
+                "y2AxisAbbreviation": "auto",
+                "y2AxisTitleVisibility": "show",
+                "yAxisAbbreviation": "auto",
+                "yAxisScale": "linear",
+                "yAxisTitleVisibility": "show"
+            },
+            "title": "Top Windows Processes",
+            "type": "splunk.bar"
+        },
+        "viz_zeZD4QWI": {
+            "dataSources": {
+                "primary": "ds_qdwNvu7o"
+            },
+            "eventHandlers": [
+                {
+                    "options": {
+                        "newTab": false,
+                        "type": "auto"
+                    },
+                    "type": "drilldown.linkToSearch"
+                }
+            ],
+            "options": {
+                "count": 20,
+                "dataOverlayMode": "none",
+                "drilldown": "cell",
+                "showInternalFields": false,
+                "showRowNumbers": false
+            },
+            "title": "Windows Authentication Activity",
+            "type": "splunk.table"
+        }
+    },
+    "dataSources": {
+        "ds_IeVuK6WS": {
+            "name": "Detection Activity search",
+            "options": {
+                "query": "index=_internal source=*scheduler.log savedsearch_name=\"DET-*\" status=success\n| rex field=savedsearch_name \"^(?<Detection>DET-\\d+)\"\n| stats count(eval(result_count>0)) AS MatchingRuns BY Detection\n| sort Detection",
+                "queryParameters": {
+                    "earliest": "$global_time.earliest$",
+                    "latest": "$global_time.latest$",
+                    "sampleRatio": 1
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_WsEhcAmv": {
+            "name": "Top Windows Processes search",
+            "options": {
+                "query": "index=windows_sysmon\n| rex \"<EventID>(?<EventID>\\d+)</EventID>\"\n| search EventID=1\n| rex \"<Data Name='Image'>(?<Image>[^<]*)</Data>\"\n| eval ProcessName=lower(mvindex(split(Image,\"\\\\\"),-1))\n| stats count AS Launches BY ProcessName\n| sort 10 - Launches",
+                "queryParameters": {
+                    "earliest": "$global_time.earliest$",
+                    "latest": "$global_time.latest$",
+                    "sampleRatio": 1
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_mAhu4E88": {
+            "name": "Windows Telemetry Volume - Line chart search",
+            "options": {
+                "query": "(index=windows_security OR index=windows_sysmon OR index=windows_powershell)\n| timechart span=15m count BY index",
+                "queryParameters": {
+                    "earliest": "$global_time.earliest$",
+                    "latest": "$global_time.latest$",
+                    "sampleRatio": 1
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_qdwNvu7o": {
+            "name": "Windows Authentication Activity search",
+            "options": {
+                "query": "index=windows_security\n| rex \"<EventID>(?<EventID>\\d+)</EventID>\"\n| search EventID IN (4624,4625)\n| eval Outcome=if(EventID=4624,\"Successful Logon\",\"Failed Logon\")\n| stats count AS Events BY Outcome",
+                "queryParameters": {
+                    "earliest": "$global_time.earliest$",
+                    "latest": "$global_time.latest$",
+                    "sampleRatio": 1
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_uJ161KTD": {
+            "name": "Historical Detection Results search",
+            "options": {
+                "query": "index=_internal source=*scheduler.log savedsearch_name=\"DET-*\" status=success\n| where result_count>0\n| sort - _time\n| eval RunTime=strftime(_time,\"%Y-%m-%d %H:%M:%S\")\n| rename savedsearch_name AS Detection result_count AS ResultRows\n| table RunTime Detection ResultRows",
+                "queryParameters": {
+                    "earliest": "$global_time.earliest$",
+                    "latest": "$global_time.latest$",
+                    "sampleRatio": 1
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_w6k015mw": {
+            "name": "Detection Scheduler Health search",
+            "options": {
+                "query": "index=_internal source=*scheduler.log savedsearch_name=\"DET-*\"\n| rex field=savedsearch_name \"^(?<Detection>DET-\\d+)\"\n| stats count AS Runs count(eval(status=\"success\")) AS SuccessfulRuns BY Detection\n| eval OtherRuns=Runs-SuccessfulRuns\n| eval SuccessRate=round(100*SuccessfulRuns/Runs,2)\n| table Detection Runs SuccessfulRuns OtherRuns SuccessRate\n| sort Detection",
+                "queryParameters": {
+                    "earliest": "$global_time.earliest$",
+                    "latest": "$global_time.latest$",
+                    "sampleRatio": 1
+                }
+            },
+            "type": "ds.search"
+        }
+    },
+    "layout": {
+        "globalInputs": [
+            "input_global_trp"
+        ],
+        "layoutDefinitions": {
+            "layout_1": {
+                "options": {
+                    "height": 1120,
+                    "width": 1440
+                },
+                "structure": [
+                    {
+                        "item": "viz_8k9zFAGw",
+                        "position": {
+                            "h": 240,
+                            "w": 1440,
+                            "x": 0,
+                            "y": 0
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_4mX5jOpS",
+                        "position": {
+                            "h": 220,
+                            "w": 720,
+                            "x": 0,
+                            "y": 240
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_zeZD4QWI",
+                        "position": {
+                            "h": 220,
+                            "w": 720,
+                            "x": 720,
+                            "y": 240
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_zeYuP2SN",
+                        "position": {
+                            "h": 320,
+                            "w": 720,
+                            "x": 0,
+                            "y": 460
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_LRJRqGK5",
+                        "position": {
+                            "h": 320,
+                            "w": 720,
+                            "x": 720,
+                            "y": 460
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_yB0hrmmg",
+                        "position": {
+                            "h": 340,
+                            "w": 1440,
+                            "x": 0,
+                            "y": 780
+                        },
+                        "type": "block"
+                    }
+                ],
+                "type": "grid"
+            }
+        },
+        "options": {},
+        "tabs": {
+            "items": [
+                {
+                    "label": "SOC Overview",
+                    "layoutId": "layout_1"
+                }
+            ]
+        }
+    },
+    "applicationProperties": {
+        "hideEdit": false,
+        "hideExport": false
+    }
+}
